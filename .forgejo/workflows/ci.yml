@@ -1,6 +1,6 @@
 name: CI
 
-# Läuft bei jedem Push (alle Branches) und bei Versions-Tags (v*).
+# Läuft bei jedem Push (alle Branches) und bei Release-Tags (vJJJJ-MM-X).
 # Bewusst OHNE externe Actions (kein actions/checkout, kein upload-artifact),
 # damit die Pipeline nicht vom Action-Cache / Artefakt-Storage der selbstgehosteten
 # Forgejo-Instanz abhängt. Checkout per git, Auslieferung per Release-API.
@@ -9,7 +9,7 @@ on:
     branches:
       - '**'
     tags:
-      - 'v*'
+      - 'v[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9]*'
 
 env:
   COMPOSER_ALLOW_SUPERUSER: "1"

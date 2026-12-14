@@ -17,20 +17,20 @@
         "sulu/sulu": "^3.0",
         "symfony/framework-bundle": "^7.0",
         "symfony/http-kernel": "^7.0",
-        "wsc/sulu-orestbida-cookie-consent-bundle": "*",
-        "wsc/sulu-walkeros-bundle": "*"
+        "wsc/sulu-orestbida-cookie-consent-bundle": "*@dev",
+        "wsc/sulu-walkeros-bundle": "*@dev"
     },
     "suggest": {
         "wsc/sulu-sylius-headless-bundle": "Liefert Warenkorb, Suche, Länder-Switcher und die Shop-Seiten, die dieses Theme einkleidet"
     },
     "repositories": [
         {
-            "type": "vcs",
-            "url": "https://git.web-seo-consulting.eu/Sulu-Bundles/wsc_sulubundle_orestbidacookieconsent.git"
+            "type": "git",
+            "url": "https://github.com/csaeum/wsc_sulubundle_orestbidacookieconsent.git"
         },
         {
-            "type": "vcs",
-            "url": "https://git.web-seo-consulting.eu/Sulu-Bundles/wsc_sulubundle_walkeros.git"
+            "type": "git",
+            "url": "https://github.com/csaeum/wsc_sulubundle_walkeros.git"
         }
     ],
     "require-dev": {
