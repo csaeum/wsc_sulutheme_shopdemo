@@ -1,17 +1,25 @@
 name: Release-Prüfung
 
-# Läuft nur bei einem Release-Tag (v*), nicht bei jedem Push: Die Entwicklung und alle
+# Läuft nur bei einem Release-Tag (vJJJJ-MM-X), nicht bei jedem Push: Die Entwicklung und alle
 # täglichen Prüfungen laufen in Forgejo. Dieser Workflow ist die zweite Stufe und liefert,
 # was dort nicht geht: Prüfung des Pakets gegen die Advisory-Datenbank von GitHub/Packagist
 # auf einem frischen Stand und ein Aufbau des Pakets auf fremder Infrastruktur.
 #
-# Bewusst ohne externe Actions (nichts zu pinnen, nichts zu aktualisieren).
+# Der Job verify arbeitet ohne externe Actions. Der Job release nutzt actions/checkout (fest auf einen Commit gepinnt)
+# und die gh CLI: Der Push-Mirror überträgt nur Code und Tags, keine Releases, deshalb legt dieser Job das GitHub-Release an.
 # CodeQL ist hier NICHT eingebunden: Es unterstützt kein PHP, und das Bundle enthält kein
 # eigenständiges JavaScript. Ein Lauf würde nichts prüfen.
 on:
   push:
     tags:
-      - 'v*'
+      - 'v[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9]*'
+  # Manueller Lauf: legt das GitHub-Release für einen vorhandenen Tag an
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Vorhandener Release-Tag (vJJJJ-MM-X)'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -55,3 +63,46 @@ jobs:
           BUNDLE_DIR="${GITHUB_REPOSITORY##*/}"
           git archive --format=zip --prefix="${BUNDLE_DIR}/" -o "${BUNDLE_DIR}-${GITHUB_REF_NAME}.zip" "${GITHUB_SHA}"
           unzip -l "${BUNDLE_DIR}-${GITHUB_REF_NAME}.zip"
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the tag format
+        run: |
+          echo "${TAG}" | grep -E '^v[0-9]{4}-(0[1-9]|1[0-2])-[1-9][0-9]*$' \
+            || { echo "Tag ${TAG} does not match vYYYY-MM-X"; exit 1; }
+
+      - name: Checkout with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Build the package and the release notes
+        run: |
+          ZIP="${GITHUB_REPOSITORY##*/}-${TAG}.zip"
+          git archive --format=zip --prefix="${GITHUB_REPOSITORY##*/}/" -o "${ZIP}" "${TAG}"
+          unzip -l "${ZIP}"
+          NOTES="Composer package (git archive of the tag). Installation and version constraints: see README.md."
+          if [ -f CHANGELOG.md ]; then
+            SECTION=$(awk -v t="${TAG}" '/^## /{p=index($0,t)>0} p' CHANGELOG.md)
+            [ -n "${SECTION}" ] && NOTES="${SECTION}"
+          fi
+          printf '%s\n' "${NOTES}" > "${RUNNER_TEMP}/notes.md"
+          echo "ZIP=${ZIP}" >> "${GITHUB_ENV}"
+
+      - name: Create or update the GitHub release and attach the package (idempotent)
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" --title "${TAG}" --notes-file "${RUNNER_TEMP}/notes.md"
+            gh release upload "${TAG}" "${ZIP}" --clobber
+          else
+            gh release create "${TAG}" "${ZIP}" --title "${TAG}" --notes-file "${RUNNER_TEMP}/notes.md" --verify-tag
+          fi
