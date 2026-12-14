@@ -17,8 +17,8 @@
         "sulu/sulu": "^3.0",
         "symfony/framework-bundle": "^7.0",
         "symfony/http-kernel": "^7.0",
-        "wsc/sulu-orestbida-cookie-consent-bundle": "*",
-        "wsc/sulu-walkeros-bundle": "*"
+        "wsc/sulu-orestbida-cookie-consent-bundle": "*@dev",
+        "wsc/sulu-walkeros-bundle": "*@dev"
     },
     "suggest": {
         "wsc/sulu-sylius-headless-bundle": "Liefert Warenkorb, Suche, Länder-Switcher und die Shop-Seiten, die dieses Theme einkleidet"
