@@ -26,11 +26,11 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://git.web-seo-consulting.eu/Sulu-Bundles/wsc_sulubundle_orestbidacookieconsent.git"
+            "url": "http://forgejo-git.localdomain/Sulu-Bundles/wsc_sulubundle_orestbidacookieconsent.git"
         },
         {
             "type": "vcs",
-            "url": "https://git.web-seo-consulting.eu/Sulu-Bundles/wsc_sulubundle_walkeros.git"
+            "url": "http://forgejo-git.localdomain/Sulu-Bundles/wsc_sulubundle_walkeros.git"
         }
     ],
     "require-dev": {
@@ -52,6 +52,7 @@
         }
     },
     "config": {
+        "secure-http": false,
         "sort-packages": true,
         "allow-plugins": {
             "phpstan/extension-installer": true
