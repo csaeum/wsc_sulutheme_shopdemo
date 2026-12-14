@@ -1,0 +1,51 @@
+{#
+    Fuss des Demo-Themes: Spalten mit Shop-Kategorien, Service und Rechtlichem.
+
+    Die Texte sind Platzhalter für die Demo. Die Shop-Spalte folgt der Navigation (Kontext `main`);
+    Service und Rechtliches gehören im echten Projekt in eine eigene Navigation oder ein Snippet.
+    Überschreibbar im Projekt unter templates/bundles/WSCSuluShopDemoThemeBundle/partials/_footer.html.twig.
+#}
+{% set wsc_nav = sulu_page_navigation_root_tree('main', 2, {title: 'title', url: 'url'}) %}
+
+<footer class="mt-16 bg-secondary-900 text-secondary-100">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+            <p class="font-heading text-2xl font-bold uppercase tracking-wide text-white">Demo<span class="text-primary-400">Shop</span></p>
+            <p class="mt-4 text-sm text-secondary-200">Ein Demo-Theme für Sulu mit Tailwind. Alle Angaben, Texte und Produkte sind erfunden.</p>
+        </div>
+
+        <nav aria-label="Shop">
+            <h2 class="font-heading text-lg font-semibold uppercase tracking-wide text-white">Shop</h2>
+            <ul class="mt-4 space-y-2 text-sm">
+                {% for item in wsc_nav %}
+                    {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href — Pfad einer Seite aus der Sulu-Navigation, von Sulu erzeugt und nie aus einer Eingabe des Besuchers #}
+                    <li><a href="{{ sulu_content_path(item.url) }}" class="hover:text-white hover:underline">{{ item.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        <div>
+            <h2 class="font-heading text-lg font-semibold uppercase tracking-wide text-white">Service</h2>
+            <ul class="mt-4 space-y-2 text-sm">
+                <li>Versand und Lieferzeiten</li>
+                <li>Rückgabe in 30 Tagen</li>
+                <li>Zahlungsarten</li>
+                <li>Kontakt</li>
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="font-heading text-lg font-semibold uppercase tracking-wide text-white">Rechtliches</h2>
+            <ul class="mt-4 space-y-2 text-sm">
+                <li>Impressum</li>
+                <li>Datenschutz</li>
+                <li>AGB</li>
+                <li>Widerruf</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="border-t border-secondary-800">
+        <p class="mx-auto max-w-7xl px-4 py-4 text-xs text-secondary-300">© {{ 'now'|date('Y') }} Demo-Theme · nur zur Ansicht</p>
+    </div>
+</footer>

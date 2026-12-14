@@ -1,0 +1,85 @@
+{#
+    Kopf des Demo-Themes: Hilfsleiste, Marke, Hauptnavigation, Suche und Mini-Warenkorb.
+
+    Die Navigation kommt aus dem Kontext `main` der Sulu-Navigation (zwei Ebenen). Das Aufklappen
+    der zweiten Ebene geht ohne JavaScript über :hover und :focus-within; auf dem Telefon öffnet
+    ein <details>-Element die Liste. Überschreibbar im Projekt unter
+    templates/bundles/WSCSuluShopDemoThemeBundle/partials/_header.html.twig.
+#}
+{% set wsc_nav = sulu_page_navigation_root_tree('main', 2, {title: 'title', url: 'url'}) %}
+
+<div class="bg-secondary-800 text-sm text-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2">
+        <p class="hidden sm:block">Versand in 2–3 Werktagen · 30 Tage Rückgaberecht</p>
+        <div class="ml-auto [&_a]:text-white! [&_a]:underline-offset-2 [&_a:hover]:underline">
+            {{ wsc_sylius_domain_switcher() }}
+        </div>
+    </div>
+</div>
+
+<header class="sticky top-0 z-30 border-b border-secondary-100 bg-white shadow-sm">
+    <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 lg:gap-8">
+        {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href — Startseitenpfad von Sulu, nie aus einer Eingabe des Besuchers #}
+        <a href="{{ sulu_content_root_path() }}" class="font-heading text-2xl font-bold uppercase tracking-wide text-secondary-800">
+            Demo<span class="text-primary-500">Shop</span>
+        </a>
+
+        <nav class="hidden md:block" aria-label="Hauptnavigation">
+            <ul class="flex items-center gap-1">
+                {% for item in wsc_nav %}
+                    <li class="group relative">
+                        {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href — Pfad einer Seite aus der Sulu-Navigation, von Sulu erzeugt und nie aus einer Eingabe des Besuchers #}
+                        <a href="{{ sulu_content_path(item.url) }}"
+                           class="block rounded px-3 py-2 font-medium text-secondary-800 hover:bg-primary-50 hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500">
+                            {{ item.title }}
+                        </a>
+                        {% if item.children is defined and item.children %}
+                            <ul class="invisible absolute left-0 top-full z-40 min-w-56 rounded-b border border-secondary-100 bg-white py-2 opacity-0 shadow-lg transition motion-reduce:transition-none group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                                {% for child in item.children %}
+                                    <li>
+                                        {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href — Pfad einer Seite aus der Sulu-Navigation, von Sulu erzeugt und nie aus einer Eingabe des Besuchers #}
+                                        <a href="{{ sulu_content_path(child.url) }}"
+                                           class="block px-4 py-2 text-secondary-800 hover:bg-primary-50 hover:text-primary-600">{{ child.title }}</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        <div class="ml-auto hidden max-w-sm flex-1 lg:block">
+            {% include '@WSCSuluSyliusHeadless/search/form.html.twig' with { id: 'wsc-header-search' } only %}
+        </div>
+
+        <div class="ml-auto flex items-center gap-3 lg:ml-0 [&_a]:font-medium [&_a]:text-secondary-800 [&_a:hover]:text-primary-600">
+            {% include '@WSCSuluSyliusHeadless/cart/mini.html.twig' ignore missing %}
+
+            <details class="md:hidden">
+                <summary class="cursor-pointer list-none rounded border border-secondary-200 px-3 py-2 text-secondary-800" aria-label="Menü">☰</summary>
+                <div class="absolute inset-x-0 top-full border-b border-secondary-100 bg-white px-4 py-4 shadow-lg">
+                    <ul class="space-y-1">
+                        {% for item in wsc_nav %}
+                            <li>
+                                {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href — Pfad einer Seite aus der Sulu-Navigation, von Sulu erzeugt und nie aus einer Eingabe des Besuchers #}
+                                <a href="{{ sulu_content_path(item.url) }}" class="block py-2 text-secondary-800">{{ item.title }}</a>
+                                {% if item.children is defined and item.children %}
+                                    <ul class="mb-2 ml-4 border-l border-secondary-100 pl-4">
+                                        {% for child in item.children %}
+                                            {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href — Pfad einer Seite aus der Sulu-Navigation, von Sulu erzeugt und nie aus einer Eingabe des Besuchers #}
+                                            <li><a href="{{ sulu_content_path(child.url) }}" class="block py-1 text-secondary-700">{{ child.title }}</a></li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="mt-4">
+                        {% include '@WSCSuluSyliusHeadless/search/form.html.twig' with { id: 'wsc-header-search-mobile' } only %}
+                    </div>
+                </div>
+            </details>
+        </div>
+    </div>
+</header>

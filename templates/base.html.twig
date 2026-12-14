@@ -1,0 +1,39 @@
+{#
+    Grundgerüst des Demo-Themes.
+
+    Erbt vom Seitengerüst des Tailwind-Theme-Bundles (Kopfbereich mit SEO, Theme-CSS, Skripte) und ersetzt
+    nur Kopf und Fuss. Im Projekt genügt eine einzige Zeile in templates/base.html.twig:
+
+        {% extends '@WSCSuluShopDemoTheme/base.html.twig' %}
+
+    Die Blöcke `title`, `meta`, `style`, `content` und `javascripts` bleiben die des Tailwind-Bundles.
+#}
+{% extends '@ItechWorldSuluTailwindTheme/base.html.twig' %}
+
+{% block header %}
+    {% include '@WSCSuluShopDemoTheme/partials/_header.html.twig' %}
+{% endblock %}
+
+{% block footer %}
+    {% include '@WSCSuluShopDemoTheme/partials/_footer.html.twig' %}
+
+    {# Hinweis auf kürzliche Käufe (Shop-Bundle #47); bleibt unsichtbar, solange es nichts zu zeigen gibt. #}
+    {% include '@WSCSuluSyliusHeadless/live_orders/widget.html.twig' ignore missing %}
+
+    {# Cookie-Banner und Einwilligungs-Schnittstelle (window.wscConsent) aus wsc/sulu-orestbida-cookie-consent-bundle.
+       Das Shop-Bundle fragt die Einwilligung darüber nur ab (Verlauf "zuletzt angesehen"); ohne diese Ausgabe gilt
+       für jeden Besucher "keine Einwilligung". Consent Mode v2 ist hier nicht an, `wsc_consent_head()` entfällt. #}
+    {{ wsc_cookie_consent() }}
+
+    {# Lädt walker.js erst nach der Einwilligung (wsc/sulu-walkeros-bundle). Die Reihenfolge ist Pflicht: Der Loader
+       braucht window.wscConsent und muss deshalb nach dem Banner stehen. Ohne Tagging oder ohne Adresse von walker.js
+       im Admin-Tab bleibt die Ausgabe leer. #}
+    {{ wsc_elb_loader() }}
+
+    {# Seitenweite Angaben für walkerOS (webspace, language und `pagetype`). Der <body> gehört dem Tailwind-Theme-Bundle und
+       hat keinen Block für Attribute; walker.js liest `data-elbglobals` von jedem Element der Seite. `wsc_pagetype` setzen
+       die Shop-Seiten (product, category, cart) aus wsc/sulu-sylius-headless-bundle; auf anderen Seiten fehlt der Schlüssel.
+       Ohne Tagging gibt die Funktion nichts aus. #}
+    {# nosemgrep: generic.html-templates.security.unquoted-attribute-var.unquoted-attribute-var — wsc_elb_globals gibt ein fertiges Attribut mit Anführungszeichen und htmlspecialchars aus (WalkerOSExtension), kein ungequoteter Wert #}
+    <div hidden {{ wsc_elb_globals(wsc_pagetype is defined and wsc_pagetype is not empty ? {pagetype: wsc_pagetype} : {}) }}></div>
+{% endblock %}

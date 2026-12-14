@@ -1,0 +1,60 @@
+/*
+ * Demo-Theme: Farben und Schrift (WSC_SuluTheme_ShopDemo).
+ *
+ * Wird im Projekt NACH der Theme-Bridge des Tailwind-Bundles eingebunden:
+ *
+ *     @import "tailwindcss";
+ *     @import "@itech-world/sulu-tailwind-theme-bundle/styles/tailwind-theme-bridge.css";
+ *     @import "@itech-world/sulu-tailwind-theme-bundle/styles/app.css";
+ *     @import "../../vendor/wsc/sulu-shop-demo-theme/assets/shop-demo.css";
+ *     @source "../../vendor/wsc/sulu-sylius-headless-bundle/templates";
+ *
+ * Die Werte hier gelten sofort und ohne Datenbank. Ein im Admin gepflegtes Theme überschreibt sie
+ * zur Laufzeit (die kompilierte Theme-CSS lädt danach), die Klassen bleiben dieselben.
+ */
+
+/* Vorlagen dieses Themes für den Tailwind-Scan freigeben (relativ zu dieser Datei). */
+@source "../templates";
+
+@theme {
+    /* Primär: gebranntes Terrakotta */
+    --color-primary-50: #fdf3f1;
+    --color-primary-100: #fbe3de;
+    --color-primary-200: #f6c7bd;
+    --color-primary-300: #eea593;
+    --color-primary-400: #e07a62;
+    --color-primary-500: #cb4f38;
+    --color-primary-600: #b3402c;
+    --color-primary-700: #943426;
+    --color-primary-800: #7a2f25;
+    --color-primary-900: #662b24;
+    --color-primary-950: #38130f;
+
+    /* Sekundär: tiefes Blau */
+    --color-secondary-50: #f1f7fb;
+    --color-secondary-100: #e0eef6;
+    --color-secondary-200: #c1dcec;
+    --color-secondary-300: #93c1dc;
+    --color-secondary-400: #5fa5cc;
+    --color-secondary-500: #2b86b8;
+    --color-secondary-600: #0a6a9e;
+    --color-secondary-700: #00507c;
+    --color-secondary-800: #003a5a;
+    --color-secondary-900: #092938;
+    --color-secondary-950: #051b26;
+
+    --color-primary: var(--color-primary-500);
+    --color-secondary: var(--color-secondary-800);
+    --color-text: #003c59;
+    --color-background: #ffffff;
+
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+    h1, h2, h3, h4 {
+        font-family: var(--font-heading);
+        letter-spacing: 0.01em;
+    }
+}
