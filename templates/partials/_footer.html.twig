@@ -19,7 +19,7 @@
             <ul class="mt-4 space-y-2 text-sm">
                 {% for item in wsc_nav %}
                     {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href — Pfad einer Seite aus der Sulu-Navigation, von Sulu erzeugt und nie aus einer Eingabe des Besuchers #}
-                    <li><a href="{{ sulu_content_path(item.url) }}" class="hover:text-white hover:underline">{{ item.title }}</a></li>
+                    <li><a href="{{ sulu_content_path(item.url) }}" class="hover:text-white hover:underline" style="color: inherit">{{ item.title }}</a></li>
                 {% endfor %}
             </ul>
         </nav>
